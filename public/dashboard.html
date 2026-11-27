@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community 360 - Dashboard Analítico en Tiempo Real</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Chart.js para visualizaciones analíticas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Socket.io cliente servido directamente por el servidor Express -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Protección de ruta: redirección inmediata si no hay token JWT
+    const token = localStorage.getItem('c360_token');
+    if (!token) {
+      window.location.href = 'index.html';
+    }
+  </script>
+</head>
+
+<body class="dashboard-body">
+  <!-- Toast de Notificación en Tiempo Real -->
+  <div id="ws-toast" class="ws-toast hidden">
+    <div class="toast-icon"></div>
+    <div class="toast-content">
+      <strong id="toast-title">Actualización en Tiempo Real</strong>
+      <p id="toast-msg">Se ha recibido un cambio desde la API / Postman.</p>
+    </div>
+  </div>
+
+  <!-- Barra de Navegación Superior -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-badge-sm">360</div>
+      <div>
+        <h2>Community 360 <span class="tag-live"></span></h2>
+      </div>
+    </div>
+
+    <div class="nav-status">
+      <div id="ws-status" class="ws-status-badge connecting">
+        <span class="status-dot"></span>
+        <span id="ws-status-text">Conectando WebSockets...</span>
+      </div>
+    </div>
+
+    <div class="nav-user">
+      <div class="user-badge">
+        <span class="user-avatar">👤</span>
+        <div class="user-info">
+          <strong id="user-name">Docente Evaluador</strong>
+          <small id="user-role">Rol: docente</small>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn-logout" title="Cerrar sesión">
+        <span>Cerrar Sesión</span> 🚪
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal del Dashboard -->
+  <main class="dashboard-container">
+
+    <!-- Banner Informativo de Evaluación y Arquitectura -->
+    <section class="banner-info">
+
+      <div class="banner-actions">
+        <button id="btn-refresh" class="btn-secondary">🔄 Sincronizar REST</button>
+      </div>
+    </section>
+
+    <!-- Fila de KPIs Principales -->
+    <section class="kpi-grid">
+      <div class="kpi-card" id="card-usuarios">
+        <div class="kpi-icon blue">👥</div>
+        <div class="kpi-data">
+          <h3>Total Usuarios</h3>
+          <p id="kpi-usuarios" class="kpi-number">--</p>
+          <span class="kpi-sub">Padrón de miembros en nube</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="card-interacciones">
+        <div class="kpi-icon green">💬</div>
+        <div class="kpi-data">
+          <h3>Interacciones Válidas</h3>
+          <p id="kpi-interacciones" class="kpi-number">--</p>
+          <span class="kpi-sub">Con integridad referencial</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="card-cuarentena">
+        <div class="kpi-icon amber">🛡️</div>
+        <div class="kpi-data">
+          <h3>Aisladas en Cuarentena</h3>
+          <p id="kpi-cuarentena" class="kpi-number">--</p>
+          <span class="kpi-sub">Registros huérfanos prevenidos</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="card-sentimiento">
+        <div class="kpi-icon purple">📊</div>
+        <div class="kpi-data">
+          <h3>Sentimiento Promedio</h3>
+          <p id="kpi-sentimiento" class="kpi-number">--</p>
+          <span class="kpi-sub">Polaridad global (-1.0 a +1.0)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fila de Gráficos Analíticos Dinámicos (Fase 6) -->
+    <section class="charts-grid">
+      <!-- Gráfico 1: Barras por Canal -->
+      <div class="panel-card chart-card">
+        <div class="panel-header">
+          <div>
+            <h3>Actividad por Canal Digital</h3>
+            <p class="panel-sub">Conteo de interacciones activas distribuidas por red social</p>
+          </div>
+
+        </div>
+        <div class="panel-body chart-body">
+          <canvas id="chart-canales"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 2: Dona por Tema -->
+      <div class="panel-card chart-card">
+        <div class="panel-header">
+          <div>
+            <h3>Distribución Temática</h3>
+            <p class="panel-sub">Categorías de mayor interacción de la comunidad</p>
+          </div>
+        </div>
+        <div class="panel-body chart-body">
+          <canvas id="chart-temas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Segunda Fila de Gráficos: Tipos de Interacción y Polaridad -->
+    <section class="charts-grid">
+      <!-- Gráfico 3: Tipos de Interacción -->
+      <div class="panel-card chart-card">
+        <div class="panel-header">
+          <div>
+            <h3>Modalidades de Interacción</h3>
+            <p class="panel-sub">Proporción por tipo (Comentario, Reacción, Mensaje, etc.)</p>
+          </div>
+        </div>
+        <div class="panel-body chart-body">
+          <canvas id="chart-tipos"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 4: Top Etiquetas -->
+      <div class="panel-card chart-card">
+        <div class="panel-header">
+          <div>
+            <h3>Etiquetas más Relevantes</h3>
+            <p class="panel-sub">Frecuencia de etiquetas asignadas a las interacciones</p>
+          </div>
+        </div>
+        <div class="panel-body chart-body">
+          <canvas id="chart-etiquetas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla Reactiva en Tiempo Real (Feed de Interacciones) -->
+    <section class="panel-card table-section">
+      <div class="panel-header">
+        <div>
+          <h3>Feed de Interacciones en Vivo</h3>
+        </div>
+        <div class="panel-actions">
+
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Canal</th>
+              <th>Tipo</th>
+              <th>Tema</th>
+              <th>Texto del Mensaje</th>
+              <th>Sentimiento</th>
+              <th>Etiquetas</th>
+            </tr>
+          </thead>
+          <tbody id="interacciones-tbody">
+            <tr>
+              <td colspan="8" class="text-center">Cargando datos desde PostgreSQL en Aiven...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

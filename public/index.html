@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community 360 - Inicio de Sesión</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-badge">360</div>
+      <h1>Community 360</h1>
+      <p class="subtitle">Plataforma Analítica & Persistencia Cloud</p>
+    </div>
+
+    <div id="alert-box" class="alert-box hidden"></div>
+
+    <form id="login-form" class="auth-form" novalidate>
+      <div class="form-group">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" name="username" placeholder="Ingrese su usuario" required minlength="3"
+          maxlength="50" pattern="^[a-zA-Z0-9._-]{3,50}$" autocomplete="username">
+        <small class="input-hint">Solo letras, números, puntos (.), guiones (-) o guion bajo (_).</small>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required
+            minlength="6" maxlength="100" autocomplete="current-password">
+          <button type="button" id="toggle-password" class="toggle-password-btn"
+            aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+            <svg id="eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eye-icon-closed" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+              </path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-login" class="btn-primary">
+        <span>Iniciar Sesión</span>
+        <div id="btn-spinner" class="spinner hidden"></div>
+      </button>
+    </form>
+
+
+    <script src="js/auth.js"></script>
+    <script>
+      // Si ya existe un token válido, redirigir directamente al dashboard
+      if (localStorage.getItem('c360_token')) {
+        window.location.href = 'dashboard.html';
+      }
+    </script>
+</body>
+
+</html>
