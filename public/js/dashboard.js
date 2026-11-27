@@ -81,7 +81,7 @@ function iniciarWebSockets() {
     console.log('[WebSocket] Conectado exitosamente con ID:', socket.id);
     if (statusBadge) {
       statusBadge.className = 'ws-status-badge online';
-      statusText.textContent = '🟢 WebSockets: Conectado en Tiempo Real';
+      statusText.textContent = ' Conectado en Tiempo Real';
     }
   });
 
@@ -89,15 +89,15 @@ function iniciarWebSockets() {
     console.warn('[WebSocket] Desconectado del servidor.');
     if (statusBadge) {
       statusBadge.className = 'ws-status-badge offline';
-      statusText.textContent = '🔴 WebSockets: Desconectado';
+      statusText.textContent = ' WebSockets: Desconectado';
     }
   });
 
   // Evento reactivo: Interacción Creada desde Postman
   socket.on('interaccion_creada', (nuevaInteraccion) => {
     console.log('[WebSocket Event] interaccion_creada:', nuevaInteraccion);
-    mostrarToast('⚡ [Postman] Nueva Interacción Creada', `ID: ${nuevaInteraccion.id_interaccion} en ${nuevaInteraccion.canal}`);
-    
+    mostrarToast(' Nueva Interacción Creada', `ID: ${nuevaInteraccion.id_interaccion} en ${nuevaInteraccion.canal}`);
+
     // 1. Agregar fila al inicio de la tabla
     agregarFilaTabla(nuevaInteraccion, 'created');
 
@@ -111,7 +111,7 @@ function iniciarWebSockets() {
   // Evento reactivo: Interacción Actualizada desde Postman
   socket.on('interaccion_actualizada', (interaccionModificada) => {
     console.log('[WebSocket Event] interaccion_actualizada:', interaccionModificada);
-    mostrarToast('✏️ [Postman] Interacción Modificada', `ID: ${interaccionModificada.id_interaccion} actualizada.`);
+    mostrarToast('Interacción Modificada', `ID: ${interaccionModificada.id_interaccion} actualizada.`);
     actualizarFilaTabla(interaccionModificada);
     refrescarGraficasREST();
   });
@@ -119,7 +119,7 @@ function iniciarWebSockets() {
   // Evento reactivo: Interacción Eliminada desde Postman
   socket.on('interaccion_eliminada', ({ id_interaccion }) => {
     console.log('[WebSocket Event] interaccion_eliminada:', id_interaccion);
-    mostrarToast('🗑️ [Postman] Interacción Eliminada', `ID: ${id_interaccion} fue removida.`);
+    mostrarToast('Interacción Eliminada', `ID: ${id_interaccion} fue removida.`);
     removerFilaTabla(id_interaccion);
     actualizarKpisEnTiempoReal(-1);
     refrescarGraficasREST();
@@ -260,7 +260,7 @@ function actualizarKpisEnTiempoReal(deltaInteracciones, nuevoSentimiento = null)
   if (elem) {
     let current = parseInt(elem.textContent.replace(/,/g, ''), 10) || 0;
     elem.textContent = Number(current + deltaInteracciones).toLocaleString();
-    
+
     // Efecto visual de pulso reactivo
     const card = document.getElementById('card-interacciones');
     if (card) {
@@ -484,8 +484,8 @@ function renderTabla(data) {
 
 function generarFilaHTML(i) {
   const sentClass = i.sentimiento > 0.1 ? 'pos' : (i.sentimiento < -0.1 ? 'neg' : 'neu');
-  const tagsHtml = i.etiquetas 
-    ? i.etiquetas.split(',').map(t => `<span class="tag-pill">${t.trim()}</span>`).join('') 
+  const tagsHtml = i.etiquetas
+    ? i.etiquetas.split(',').map(t => `<span class="tag-pill">${t.trim()}</span>`).join('')
     : '<span class="text-muted">-</span>';
 
   return `
